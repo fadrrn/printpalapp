@@ -1,0 +1,6 @@
+{
+  "name": "PrintPal - Smart Campus Printing & Paper Recycling",
+  "description": "Dokumen kamu, urusan kamu sendiri. Platform cetak mandiri pintar berbasis enkripsi dokumen aman dengan AI document checker dan daur ulang kertas berhadiah poin.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
