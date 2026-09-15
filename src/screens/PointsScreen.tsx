@@ -34,10 +34,16 @@ export const PointsScreen: React.FC = () => {
                 <h2 className="text-4xl font-bold text-[#0047b1] tabular-nums tracking-tight">
                   {points.toLocaleString('id-ID')}
                 </h2>
+                <span className="text-lg font-semibold text-[#0047b1]">poin</span>
               </div>
-              <p className="text-xs text-[#64748B] bg-[#f2f3ff] px-2.5 py-1 rounded-md inline-block mt-1 font-medium">
-                Setara potongan Rp{points.toLocaleString('id-ID')}
-              </p>
+              <div className="flex items-center gap-2 flex-wrap mt-1">
+                <p className="text-xs text-[#0047b1] bg-[#E8F0FE] px-2.5 py-1 rounded-md font-semibold">
+                  Setara potongan Rp{(points * 5).toLocaleString('id-ID')}
+                </p>
+                <span className="text-[11px] text-[#0E7A4D] font-bold bg-[#E6F7EF] px-2 py-0.5 rounded border border-[#BDEACF]">
+                  1 poin = Rp5
+                </span>
+              </div>
             </div>
           </div>
 

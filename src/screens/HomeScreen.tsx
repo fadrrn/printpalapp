@@ -63,7 +63,14 @@ export const HomeScreen: React.FC = () => {
               <p className="text-3xl font-bold tabular-nums mt-1 tracking-tight">
                 {points.toLocaleString('id-ID')} <span className="text-lg font-semibold">poin</span>
               </p>
-              <p className="text-xs opacity-90 mt-1">Setara potongan Rp{points.toLocaleString('id-ID')}</p>
+              <div className="flex items-center gap-1.5 mt-1.5 flex-wrap">
+                <span className="text-xs font-semibold bg-white/20 text-white px-2 py-0.5 rounded-md backdrop-blur-sm">
+                  Setara potongan Rp{(points * 5).toLocaleString('id-ID')}
+                </span>
+                <span className="text-[10px] text-white/80 font-medium">
+                  (1 poin = Rp5)
+                </span>
+              </div>
             </div>
           </div>
           <div className="flex justify-end mt-2 relative z-10">

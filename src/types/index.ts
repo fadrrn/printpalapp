@@ -69,6 +69,7 @@ export interface PrintOrder {
   locationSubtext: string;
   createdAt: string;
   expiryTime: string;
+  priorityPrint?: boolean;
 }
 
 export interface PointTransaction {

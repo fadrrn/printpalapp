@@ -127,8 +127,8 @@ export const RecyclePaperScreen: React.FC = () => {
               <h2 className="text-4xl font-bold text-[#0047b1] font-mono mt-1">
                 {totalSessionPoints > 0 ? totalSessionPoints : 14} pts
               </h2>
-              <p className="text-xs text-[#64748B] mt-1">
-                Memproses {recycledSheets.length > 0 ? recycledSheets.length : 3} lembar...
+              <p className="text-xs text-[#006d43] font-semibold mt-1">
+                Setara potongan Rp{((totalSessionPoints > 0 ? totalSessionPoints : 14) * 5).toLocaleString('id-ID')} · 1 pt = Rp5
               </p>
             </div>
 

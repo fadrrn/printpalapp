@@ -40,6 +40,12 @@ export const PaymentSuccessScreen: React.FC = () => {
           <div className="absolute right-[-12px] top-[140px] w-6 h-6 rounded-full bg-[#F6F8FB] z-10 border-l border-[#E4E9F2] border-t border-b"></div>
 
           <div className="w-full flex flex-col items-center pb-5 border-b-2 border-dashed border-[#E4E9F2] relative z-0">
+            {activeOrder?.priorityPrint && (
+              <div className="mb-3 inline-flex items-center gap-1.5 bg-[#FFF6E5] text-[#C4530A] border border-[#fde68a] text-[11px] font-bold px-3 py-1 rounded-full shadow-xs">
+                <span className="material-symbols-outlined text-[14px] fill">bolt</span>
+                Priority Printlane ⚡ Langsung Cetak
+              </div>
+            )}
             <span className="text-xs text-[#64748B] uppercase tracking-widest font-semibold mb-1">
               PRINTCODE
             </span>
@@ -104,8 +110,14 @@ export const PaymentSuccessScreen: React.FC = () => {
                 2
               </div>
               <div className="ml-3">
-                <p className="text-sm font-bold text-[#131b2e]">Scan QR atau ketik printcode</p>
-                <p className="text-xs text-[#64748B] mt-0.5">di layar unit mesin PrintPal</p>
+                <p className="text-sm font-bold text-[#131b2e]">
+                  {activeOrder?.priorityPrint ? 'Scan QR / ketik printcode (Jalur Prioritas)' : 'Scan QR atau ketik printcode'}
+                </p>
+                <p className="text-xs text-[#64748B] mt-0.5">
+                  {activeOrder?.priorityPrint
+                    ? 'Mesin akan memprioritaskan dokumen kamu untuk langsung dicetak'
+                    : 'di layar unit mesin PrintPal'}
+                </p>
               </div>
             </div>
 

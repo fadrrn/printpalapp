@@ -61,7 +61,8 @@ export const INITIAL_ORDERS: PrintOrder[] = [
     locationName: 'PrintPal FEB Undip',
     locationSubtext: 'Lobi Gedung C',
     createdAt: '20 Agu 2026, 14:15',
-    expiryTime: 'Besok, 14:20'
+    expiryTime: 'Besok, 14:20',
+    priorityPrint: true
   },
   {
     id: 'order-100',
@@ -113,8 +114,8 @@ export const INITIAL_TRANSACTIONS: PointTransaction[] = [
   {
     id: 'tx-2',
     title: 'Potongan cetak',
-    subtitle: '18 Agu · Skripsi-Bab-3.pdf',
-    points: -500,
+    subtitle: '18 Agu · Potongan Rp500',
+    points: -100,
     date: '18 Agu',
     type: 'print_discount'
   },
@@ -137,8 +138,8 @@ export const INITIAL_TRANSACTIONS: PointTransaction[] = [
   {
     id: 'tx-5',
     title: 'Potongan cetak',
-    subtitle: '05 Agu · Laporan-KKN.pdf',
-    points: -1000,
+    subtitle: '05 Agu · Potongan Rp1.000',
+    points: -200,
     date: '05 Agu',
     type: 'print_discount'
   }

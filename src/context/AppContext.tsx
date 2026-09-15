@@ -17,6 +17,8 @@ import {
   PRESET_DOCUMENTS
 } from '../data/mockData';
 
+export const POINT_VALUE_IDR = 5; // 1 poin = Rp5
+
 interface UserProfile {
   name: string;
   email: string;
@@ -36,6 +38,7 @@ interface AppContextType {
   setUser: React.Dispatch<React.SetStateAction<UserProfile>>;
   points: number;
   setPoints: React.Dispatch<React.SetStateAction<number>>;
+  pointValueIdr: number;
   documents: DocumentItem[];
   addDocument: (doc: DocumentItem) => void;
   removeDocument: (id: string) => void;
@@ -48,7 +51,14 @@ interface AppContextType {
   fixAllAiIssues: () => void;
   effectivePages: number;
   effectiveSheets: number;
-  calculateCost: () => { baseCost: number; discount: number; totalCost: number };
+  calculateCost: () => {
+    printCost: number;
+    priorityFee: number;
+    baseCost: number;
+    discount: number;
+    totalCost: number;
+    pointsUsed: number;
+  };
   pointToUse: number;
   setPointToUse: (pts: number) => void;
   usePointsDiscount: boolean;
@@ -112,7 +122,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   });
 
   const [aiIssues, setAiIssues] = useState<AiIssue[]>(INITIAL_AI_ISSUES);
-  const [pointToUse, setPointToUse] = useState<number>(1000);
+  const [pointToUse, setPointToUse] = useState<number>(200); // 200 poin = Rp1.000
   const [usePointsDiscount, setUsePointsDiscount] = useState<boolean>(true);
 
   const [orders, setOrders] = useState<PrintOrder[]>(INITIAL_ORDERS);
@@ -218,16 +228,20 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
 
   const calculateCost = () => {
     const pricePerPage = printSettings.colorMode === 'bw' ? 500 : 1000;
-    const baseCost = effectivePages * pricePerPage * printSettings.copies;
+    const printCost = effectivePages * pricePerPage * printSettings.copies;
     const priorityFee = printSettings.priorityPrint ? (user.isPrime ? 0 : 2000) : 0;
-    const grossCost = baseCost + priorityFee;
-    const discount = usePointsDiscount ? Math.min(pointToUse, grossCost, points) : 0;
+    const grossCost = printCost + priorityFee;
+    const maxDiscountAllowed = Math.floor(grossCost * 0.5);
+    const maxPointsNeeded = Math.floor(maxDiscountAllowed / POINT_VALUE_IDR);
+    const effectivePoints = Math.min(pointToUse, points, maxPointsNeeded);
+    const discount = usePointsDiscount ? Math.min(effectivePoints * POINT_VALUE_IDR, maxDiscountAllowed) : 0;
+    const pointsUsed = usePointsDiscount ? Math.ceil(discount / POINT_VALUE_IDR) : 0;
     const totalCost = Math.max(0, grossCost - discount);
-    return { baseCost: grossCost, discount, totalCost };
+    return { printCost, priorityFee, baseCost: grossCost, discount, totalCost, pointsUsed };
   };
 
   const createOrder = (): PrintOrder => {
-    const { baseCost, discount, totalCost } = calculateCost();
+    const { baseCost, discount, totalCost, pointsUsed } = calculateCost();
     const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
     let code = '';
     for (let i = 0; i < 6; i++) {
@@ -247,6 +261,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
       colorMode: printSettings.colorMode,
       printSides: printSettings.printSides,
       copies: printSettings.copies,
+      priorityPrint: printSettings.priorityPrint,
       totalCost: baseCost,
       pointDiscount: discount,
       finalPaid: totalCost,
@@ -257,12 +272,12 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
       expiryTime: 'Besok, 14:20'
     };
 
-    if (discount > 0) {
-      setPoints((prev) => Math.max(0, prev - discount));
+    if (pointsUsed > 0) {
+      setPoints((prev) => Math.max(0, prev - pointsUsed));
       addTransaction({
         title: 'Potongan cetak',
-        subtitle: `${new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short' })} · ${selectedDoc.name}`,
-        points: -discount,
+        subtitle: `${new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short' })} · ${selectedDoc.name} (-Rp${discount.toLocaleString('id-ID')})`,
+        points: -pointsUsed,
         date: new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short' }),
         type: 'print_discount'
       });
@@ -329,6 +344,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         setUser,
         points,
         setPoints,
+        pointValueIdr: POINT_VALUE_IDR,
         documents,
         addDocument,
         removeDocument,

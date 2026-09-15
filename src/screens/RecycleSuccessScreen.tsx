@@ -33,6 +33,9 @@ export const RecycleSuccessScreen: React.FC = () => {
             <h2 className="text-4xl font-bold font-mono tracking-tight">
               {points.toLocaleString('id-ID')} poin
             </h2>
+            <p className="text-xs text-white/90">
+              Setara potongan <strong>Rp{(points * 5).toLocaleString('id-ID')}</strong> (1 poin = Rp5)
+            </p>
             <div className="bg-black/20 rounded-full px-4 py-1.5 mt-2 border border-white/10">
               <p className="text-xs text-white/95">
                 Kamu baru saja menyelamatkan <strong>{countSheets} lembar kertas</strong> dari TPA.

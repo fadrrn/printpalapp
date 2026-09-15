@@ -71,9 +71,17 @@ export const HistoryScreen: React.FC = () => {
                 >
                   {/* Status Pill */}
                   <div className="flex justify-between items-start mb-3">
-                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FFF6E5] border border-[#FDE6C8]">
-                      <span className="w-2 h-2 rounded-full bg-[#F5A623] animate-pulse"></span>
-                      <span className="text-xs font-semibold text-[#B87C17]">Menunggu dicetak</span>
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FFF6E5] border border-[#FDE6C8]">
+                        <span className="w-2 h-2 rounded-full bg-[#F5A623] animate-pulse"></span>
+                        <span className="text-xs font-semibold text-[#B87C17]">Menunggu dicetak</span>
+                      </div>
+                      {order.priorityPrint && (
+                        <span className="inline-flex items-center gap-0.5 text-[10px] font-bold bg-[#FFF6E5] text-[#C4530A] px-2 py-0.5 rounded-full border border-[#fde68a]">
+                          <span className="material-symbols-outlined text-[12px] fill">bolt</span>
+                          Priority
+                        </span>
+                      )}
                     </div>
                     <span className="material-symbols-outlined text-[#737785] group-hover:text-[#0047b1] transition-colors">
                       chevron_right

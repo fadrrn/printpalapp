@@ -21,7 +21,8 @@ export const OrderSummaryScreen: React.FC = () => {
   } = useApp();
 
   const [isLocationModalOpen, setIsLocationModalOpen] = useState(false);
-  const { baseCost, discount, totalCost } = calculateCost();
+  const { printCost, priorityFee, baseCost, discount, totalCost, pointsUsed } = calculateCost();
+  const maxPointsAllowed = Math.min(points, Math.floor((baseCost * 0.5) / 5));
 
   return (
     <div className="bg-[#FAF8FF] text-[#131b2e] min-h-screen flex flex-col pb-36">
@@ -88,15 +89,30 @@ export const OrderSummaryScreen: React.FC = () => {
             </button>
           </div>
 
-          <div className="space-y-1.5 ml-7">
+          <div className="space-y-2 ml-7">
             <p className="font-bold text-sm text-[#131b2e]">
               {printSettings.locationName} – {printSettings.locationSubtext}
             </p>
-            <div className="flex items-center gap-1.5 text-xs text-[#424654]">
-              <span className="material-symbols-outlined text-[16px]">print</span>
-              <span>
-                {printSettings.priorityPrint ? 'Priority Printline ⚡' : 'Regular Printline'}
-              </span>
+            <div className="flex items-center justify-between text-xs text-[#424654] bg-[#f8fafd] p-2 rounded-xl border border-[#E4E9F2]">
+              <div className="flex items-center gap-1.5">
+                <span className={`material-symbols-outlined text-[16px] ${printSettings.priorityPrint ? 'text-[#F5A623] fill' : 'text-[#0047b1]'}`}>
+                  {printSettings.priorityPrint ? 'bolt' : 'print'}
+                </span>
+                <span className="font-medium">
+                  {printSettings.priorityPrint ? 'Priority Printlane ⚡' : 'Jalur Reguler (Standar)'}
+                </span>
+                {printSettings.priorityPrint && (
+                  <span className="text-[10px] font-bold bg-[#FFF6E5] text-[#C4530A] px-1.5 py-0.5 rounded">
+                    {user.isPrime ? 'Prime Free' : '+Rp2.000'}
+                  </span>
+                )}
+              </div>
+              <button
+                onClick={() => updatePrintSettings({ priorityPrint: !printSettings.priorityPrint })}
+                className="text-[11px] font-bold text-[#0047b1] hover:underline cursor-pointer"
+              >
+                {printSettings.priorityPrint ? 'Ganti Reguler' : '+ Pakai Priority'}
+              </button>
             </div>
           </div>
         </section>
@@ -112,15 +128,20 @@ export const OrderSummaryScreen: React.FC = () => {
               <h2 className="font-semibold text-base text-[#131b2e]">Pakai poin</h2>
             </div>
             <span className="bg-[#E6F7EF] text-[#0E7A4D] text-xs font-semibold px-2.5 py-1 rounded-full">
-              Tersedia {points.toLocaleString('id-ID')}
+              Tersedia {points.toLocaleString('id-ID')} poin (Rp{(points * 5).toLocaleString('id-ID')})
             </span>
           </div>
 
           <div className="pl-2 mt-3">
             <label className="flex items-center justify-between cursor-pointer">
-              <span className="font-semibold text-sm text-[#131b2e]">
-                Pakai poin sebagai potongan
-              </span>
+              <div>
+                <span className="font-semibold text-sm text-[#131b2e] block">
+                  Pakai poin sebagai potongan
+                </span>
+                <span className="text-[11px] text-[#64748B]">
+                  1 poin bernilai <strong>Rp5</strong>
+                </span>
+              </div>
               <div className="relative">
                 <input
                   type="checkbox"
@@ -133,24 +154,45 @@ export const OrderSummaryScreen: React.FC = () => {
             </label>
 
             {usePointsDiscount && (
-              <div className="mt-4 space-y-2">
-                <div className="flex justify-between items-center text-sm text-[#131b2e]">
-                  <span>Dipakai {pointToUse.toLocaleString('id-ID')} poin</span>
-                  <span className="font-bold text-[#006d43]">
-                    -Rp{pointToUse.toLocaleString('id-ID')}
+              <div className="mt-4 space-y-2.5">
+                <div className="flex justify-between items-center text-sm text-[#131b2e] bg-[#f2fdf7] p-2.5 rounded-xl border border-[#d1fae5]">
+                  <div>
+                    <span className="font-bold text-[#131b2e]">
+                      {Math.min(pointToUse, maxPointsAllowed).toLocaleString('id-ID')} poin
+                    </span>
+                    <span className="text-xs text-[#64748B] ml-1.5">
+                      (× Rp5)
+                    </span>
+                  </div>
+                  <span className="font-bold text-[#006d43] text-base">
+                    -Rp{(Math.min(pointToUse, maxPointsAllowed) * 5).toLocaleString('id-ID')}
                   </span>
                 </div>
-                <input
-                  type="range"
-                  min="0"
-                  max={Math.min(points, baseCost)}
-                  step="100"
-                  value={pointToUse}
-                  onChange={(e) => setPointToUse(Number(e.target.value))}
-                  className="w-full h-2 bg-[#eaedff] rounded-lg appearance-none cursor-pointer accent-[#006d43]"
-                />
+
+                <div className="space-y-1">
+                  <input
+                    type="range"
+                    min="0"
+                    max={maxPointsAllowed}
+                    step={maxPointsAllowed > 100 ? 10 : 1}
+                    value={Math.min(pointToUse, maxPointsAllowed)}
+                    onChange={(e) => setPointToUse(Number(e.target.value))}
+                    className="w-full h-2 bg-[#eaedff] rounded-lg appearance-none cursor-pointer accent-[#006d43]"
+                  />
+                  <div className="flex justify-between items-center text-[11px] text-[#64748B]">
+                    <span>0 poin</span>
+                    <button
+                      type="button"
+                      onClick={() => setPointToUse(maxPointsAllowed)}
+                      className="text-[#006d43] font-bold hover:underline cursor-pointer"
+                    >
+                      Pakai Maksimal ({maxPointsAllowed} poin)
+                    </button>
+                  </div>
+                </div>
+
                 <p className="text-[11px] text-[#737785] mt-1">
-                  Poin hanya bisa dipakai untuk potongan cetak, tidak bisa dicairkan.
+                  1 poin bernilai <strong>Rp5</strong>. Poin hanya bisa dipakai untuk potongan cetak dan tidak bisa dicairkan.
                 </p>
               </div>
             )}
@@ -168,21 +210,39 @@ export const OrderSummaryScreen: React.FC = () => {
             <div className="flex justify-between items-center text-xs">
               <span className="text-[#424654]">
                 Cetak {printSettings.colorMode === 'bw' ? 'hitam putih' : 'warna'}{' '}
-                {effectivePages} lembar
+                {effectivePages} lembar {printSettings.copies > 1 ? `× ${printSettings.copies} kopi` : ''}
               </span>
               <span className="font-medium text-[#131b2e] tabular-nums">
-                Rp{baseCost.toLocaleString('id-ID')}
+                Rp{printCost.toLocaleString('id-ID')}
               </span>
             </div>
 
             <div className="flex justify-between items-center text-xs">
-              <span className="text-[#424654]">Priority Printline</span>
-              <span className="font-medium text-[#131b2e]">Rp0</span>
+              <span className="text-[#424654] flex items-center gap-1">
+                <span>Priority Printlane</span>
+                {printSettings.priorityPrint && (
+                  <span className="text-[10px] bg-amber-100 text-amber-800 font-bold px-1.5 py-0.2 rounded">
+                    ⚡ Prioritas
+                  </span>
+                )}
+              </span>
+              <span className="font-medium text-[#131b2e] tabular-nums">
+                {printSettings.priorityPrint
+                  ? user.isPrime
+                    ? 'Gratis (Prime)'
+                    : `+Rp${priorityFee.toLocaleString('id-ID')}`
+                  : 'Rp0'}
+              </span>
             </div>
 
             {usePointsDiscount && discount > 0 && (
               <div className="flex justify-between items-center text-xs">
-                <span className="text-[#424654]">Potongan poin</span>
+                <span className="text-[#424654] flex items-center gap-1">
+                  <span>Potongan poin</span>
+                  <span className="text-[10px] bg-[#E6F7EF] text-[#0E7A4D] font-bold px-1.5 py-0.5 rounded border border-[#BDEACF]">
+                    {pointsUsed} poin × Rp5
+                  </span>
+                </span>
                 <span className="font-semibold text-[#006d43] tabular-nums">
                   -Rp{discount.toLocaleString('id-ID')}
                 </span>

@@ -9,14 +9,17 @@ export const PrintSettingsScreen: React.FC = () => {
     navigateTo,
     goBack,
     effectivePages,
-    calculateCost
+    calculateCost,
+    user
   } = useApp();
 
   const [pageRangeMode, setPageRangeMode] = useState<'all' | 'custom'>(printSettings.pageSelection);
   const [customRange, setCustomRange] = useState(printSettings.customPages || '');
 
   const pricePerPage = printSettings.colorMode === 'bw' ? 500 : 1000;
-  const estimatedCost = effectivePages * pricePerPage * printSettings.copies;
+  const printCost = effectivePages * pricePerPage * printSettings.copies;
+  const priorityFee = printSettings.priorityPrint ? (user.isPrime ? 0 : 2000) : 0;
+  const estimatedCost = printCost + priorityFee;
 
   const handleCopiesChange = (delta: number) => {
     const newCopies = Math.max(1, Math.min(20, printSettings.copies + delta));
@@ -273,6 +276,106 @@ export const PrintSettingsScreen: React.FC = () => {
             </button>
           </div>
         </div>
+
+        {/* Setting: Jalur antrean cetak (Priority Printlane) */}
+        <div className="bg-white rounded-2xl border border-[#E4E9F2] shadow-[0_8px_24px_rgba(15,23,42,0.04)] p-4 flex flex-col gap-3">
+          <div className="flex justify-between items-center">
+            <div className="flex items-center gap-2">
+              <span className="material-symbols-outlined text-[#0047b1]">bolt</span>
+              <h2 className="font-semibold text-sm text-[#131b2e]">Jalur antrean cetak</h2>
+            </div>
+            {printSettings.priorityPrint && (
+              <span className="text-[11px] font-bold bg-[#FFF6E5] text-[#C4530A] px-2.5 py-0.5 rounded-full flex items-center gap-1 border border-[#FDE6C8]">
+                <span className="material-symbols-outlined text-[13px] fill">bolt</span>
+                Prioritas Aktif
+              </span>
+            )}
+          </div>
+
+          <p className="text-xs text-[#64748B]">
+            Pilih jalur antrean pencetakan dokumen di unit Kiosk PrintPal.
+          </p>
+
+          <div className="flex flex-col gap-2.5">
+            {/* Jalur Reguler */}
+            <label
+              onClick={() => updatePrintSettings({ priorityPrint: false })}
+              className={`flex items-start justify-between p-3.5 rounded-xl border-2 cursor-pointer transition-all ${
+                !printSettings.priorityPrint
+                  ? 'border-[#0047b1] bg-[#E8F0FE]'
+                  : 'border-[#E4E9F2] bg-white hover:bg-[#f2f3ff]'
+              }`}
+            >
+              <div className="flex items-start gap-3">
+                <span
+                  className={`material-symbols-outlined text-[20px] mt-0.5 ${
+                    !printSettings.priorityPrint ? 'text-[#0047b1] fill' : 'text-[#737785]'
+                  }`}
+                >
+                  {!printSettings.priorityPrint ? 'radio_button_checked' : 'radio_button_unchecked'}
+                </span>
+                <div className="flex flex-col">
+                  <span className="font-semibold text-sm text-[#131b2e]">Jalur Reguler</span>
+                  <span className="text-xs text-[#64748B] mt-0.5">
+                    Antrean standar sesuai urutan kedatangan di unit kiosk
+                  </span>
+                </div>
+              </div>
+              <span className="text-xs font-semibold text-[#424654] px-2.5 py-1 bg-slate-100 rounded-lg shrink-0 ml-2">
+                Standar (Rp0)
+              </span>
+            </label>
+
+            {/* Priority Printlane */}
+            <label
+              onClick={() => updatePrintSettings({ priorityPrint: true })}
+              className={`flex items-start justify-between p-3.5 rounded-xl border-2 cursor-pointer transition-all ${
+                printSettings.priorityPrint
+                  ? 'border-[#0047b1] bg-gradient-to-r from-[#E8F0FE] to-[#eff4ff]'
+                  : 'border-[#E4E9F2] bg-white hover:bg-[#f2f3ff]'
+              }`}
+            >
+              <div className="flex items-start gap-3">
+                <span
+                  className={`material-symbols-outlined text-[20px] mt-0.5 ${
+                    printSettings.priorityPrint ? 'text-[#0047b1] fill' : 'text-[#737785]'
+                  }`}
+                >
+                  {printSettings.priorityPrint ? 'radio_button_checked' : 'radio_button_unchecked'}
+                </span>
+                <div className="flex flex-col">
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <span className="font-bold text-sm text-[#131b2e]">Priority Printlane</span>
+                    <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#F5A623] text-white shadow-xs">
+                      <span className="material-symbols-outlined text-[12px] fill">bolt</span>
+                      Bebas Antre
+                    </span>
+                  </div>
+                  <span className="text-xs text-[#424654] mt-1">
+                    Cetak langsung diprioritaskan di unit tanpa menunggu giliran antrean reguler
+                  </span>
+                  {user.isPrime && (
+                    <span className="text-[11px] font-semibold text-[#0E7A4D] mt-1 flex items-center gap-1">
+                      <span className="material-symbols-outlined text-[14px]">check_circle</span>
+                      Gratis dengan langganan Prime kamu!
+                    </span>
+                  )}
+                </div>
+              </div>
+              <div className="text-right shrink-0 ml-2">
+                <span
+                  className={`text-xs font-bold px-2.5 py-1 rounded-lg inline-block ${
+                    user.isPrime
+                      ? 'bg-emerald-100 text-emerald-800'
+                      : 'bg-blue-100 text-[#0047b1]'
+                  }`}
+                >
+                  {user.isPrime ? 'Gratis (Prime)' : '+Rp2.000'}
+                </span>
+              </div>
+            </label>
+          </div>
+        </div>
       </main>
 
       {/* Bottom Action Area with Live Price Card */}
@@ -281,12 +384,26 @@ export const PrintSettingsScreen: React.FC = () => {
         <div className="bg-[#E8F0FE] border-t border-x border-[#E4E9F2] rounded-t-2xl p-4 shadow-[0_-4px_16px_rgba(15,23,42,0.05)] mx-4 mb-[-8px] pb-4 z-10 relative">
           <div className="flex justify-between items-center mb-1">
             <span className="text-xs text-[#424654]">
-              {effectivePages} lembar {printSettings.colorMode === 'bw' ? 'hitam putih' : 'warna'}
+              {effectivePages} lembar {printSettings.colorMode === 'bw' ? 'hitam putih' : 'warna'}{' '}
+              {printSettings.copies > 1 ? `× ${printSettings.copies} kopi` : ''}
             </span>
             <span className="text-xs text-[#424654] tabular-nums">
-              Rp{estimatedCost.toLocaleString('id-ID')}
+              Rp{printCost.toLocaleString('id-ID')}
             </span>
           </div>
+
+          {printSettings.priorityPrint && (
+            <div className="flex justify-between items-center mb-1">
+              <span className="text-xs text-[#424654] flex items-center gap-1">
+                <span className="material-symbols-outlined text-[14px] text-[#F5A623] fill">bolt</span>
+                Priority Printlane (Bebas Antre)
+              </span>
+              <span className="text-xs font-bold text-[#0047b1] tabular-nums">
+                {user.isPrime ? 'Gratis (Prime)' : `+Rp${priorityFee.toLocaleString('id-ID')}`}
+              </span>
+            </div>
+          )}
+
           <div className="flex justify-between items-center mb-1">
             <span className="text-sm font-bold text-[#131b2e]">Estimasi total</span>
             <span className="text-xl font-bold text-[#0047b1] tabular-nums">
@@ -295,7 +412,7 @@ export const PrintSettingsScreen: React.FC = () => {
           </div>
           <div className="border-t border-[#c3c6d6]/40 mt-2 pt-2 flex items-center gap-1 text-[11px] text-[#64748B]">
             <span className="material-symbols-outlined text-[14px]">info</span>
-            <span>Harga final dihitung setelah pratinjau.</span>
+            <span>Harga final dihitung setelah pratinjau & diskon poin.</span>
           </div>
         </div>
 
