@@ -42,8 +42,8 @@ export const PaymentSuccessScreen: React.FC = () => {
           <div className="w-full flex flex-col items-center pb-5 border-b-2 border-dashed border-[#E4E9F2] relative z-0">
             {activeOrder?.priorityPrint && (
               <div className="mb-3 inline-flex items-center gap-1.5 bg-[#FFF6E5] text-[#C4530A] border border-[#fde68a] text-[11px] font-bold px-3 py-1 rounded-full shadow-xs">
-                <span className="material-symbols-outlined text-[14px] fill">bolt</span>
-                Priority Printlane ⚡ Langsung Cetak
+                <span className="material-symbols-outlined text-[14px]">speed</span>
+                Priority Printlane · Langsung Cetak
               </div>
             )}
             <span className="text-xs text-[#64748B] uppercase tracking-widest font-semibold mb-1">

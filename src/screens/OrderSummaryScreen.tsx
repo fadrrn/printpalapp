@@ -95,11 +95,11 @@ export const OrderSummaryScreen: React.FC = () => {
             </p>
             <div className="flex items-center justify-between text-xs text-[#424654] bg-[#f8fafd] p-2 rounded-xl border border-[#E4E9F2]">
               <div className="flex items-center gap-1.5">
-                <span className={`material-symbols-outlined text-[16px] ${printSettings.priorityPrint ? 'text-[#F5A623] fill' : 'text-[#0047b1]'}`}>
-                  {printSettings.priorityPrint ? 'bolt' : 'print'}
+                <span className={`material-symbols-outlined text-[16px] ${printSettings.priorityPrint ? 'text-[#0047b1]' : 'text-[#737785]'}`}>
+                  {printSettings.priorityPrint ? 'speed' : 'print'}
                 </span>
                 <span className="font-medium">
-                  {printSettings.priorityPrint ? 'Priority Printlane ⚡' : 'Jalur Reguler (Standar)'}
+                  {printSettings.priorityPrint ? 'Priority Printlane' : 'Jalur Reguler (Standar)'}
                 </span>
                 {printSettings.priorityPrint && (
                   <span className="text-[10px] font-bold bg-[#FFF6E5] text-[#C4530A] px-1.5 py-0.5 rounded">
@@ -221,8 +221,8 @@ export const OrderSummaryScreen: React.FC = () => {
               <span className="text-[#424654] flex items-center gap-1">
                 <span>Priority Printlane</span>
                 {printSettings.priorityPrint && (
-                  <span className="text-[10px] bg-amber-100 text-amber-800 font-bold px-1.5 py-0.2 rounded">
-                    ⚡ Prioritas
+                  <span className="text-[10px] bg-amber-100 text-amber-800 font-bold px-1.5 py-0.5 rounded">
+                    Prioritas
                   </span>
                 )}
               </span>

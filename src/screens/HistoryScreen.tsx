@@ -77,8 +77,7 @@ export const HistoryScreen: React.FC = () => {
                         <span className="text-xs font-semibold text-[#B87C17]">Menunggu dicetak</span>
                       </div>
                       {order.priorityPrint && (
-                        <span className="inline-flex items-center gap-0.5 text-[10px] font-bold bg-[#FFF6E5] text-[#C4530A] px-2 py-0.5 rounded-full border border-[#fde68a]">
-                          <span className="material-symbols-outlined text-[12px] fill">bolt</span>
+                        <span className="inline-flex items-center text-[10px] font-bold bg-[#FFF6E5] text-[#C4530A] px-2 py-0.5 rounded-full border border-[#fde68a]">
                           Priority
                         </span>
                       )}
